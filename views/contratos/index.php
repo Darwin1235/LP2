@@ -218,7 +218,7 @@ $esc = static function ($texto): string {
                             <th>Máquinas</th>
                             <th>Periodo</th>
                             <th>Total</th>
-                            <th>Estado</th>
+                            <th>Estado</th><th>Retraso / adicional</th>
                         </tr>
 
                     </thead>
@@ -228,7 +228,7 @@ $esc = static function ($texto): string {
                     <?php if (empty($contratos)): ?>
 
                         <tr>
-                            <td colspan="6"
+                            <td colspan="7"
                                 class="text-center text-muted">
                                 Sin contratos registrados
                             </td>
@@ -273,6 +273,32 @@ $esc = static function ($texto): string {
                                     </span>
 
                                 </td>
+                                <td>
+                                    <?php $diasAtraso = (int) ($contrato['dias_atraso'] ?? 0); ?>
+
+                                    <?php if ($diasAtraso > 0): ?>
+
+                                        <span class="badge bg-danger">
+                                            <?= $diasAtraso ?>
+                                            <?= $diasAtraso === 1 ? 'día' : 'días' ?>
+                                        </span>
+
+                                        <div class="small mt-1">
+                                            <strong>
+                                                S/ <?= number_format((float) ($contrato['adicional_referencial'] ?? 0), 2) ?>
+                                            </strong>
+                                            <br>
+                                            <span class="text-muted">
+                                                <?= (int) ($contrato['equipos_pendientes'] ?? 0) > 0 ? 'En curso' : 'Histórico' ?>
+                                            </span>
+                                        </div>
+
+                                    <?php else: ?>
+
+                                        <span class="text-muted">Sin retraso</span>
+
+                                    <?php endif; ?>
+                                </td>
 
                             </tr>
 
@@ -283,6 +309,13 @@ $esc = static function ($texto): string {
                     </tbody>
 
                 </table>
+
+                <p class="small text-muted mb-0">
+                    El retraso indica el máximo de días de atraso entre las máquinas del contrato.
+                    El importe adicional se calcula con las tarifas diarias registradas y es
+                    únicamente referencial. No se suma al total del contrato ni constituye
+                    una penalidad oficial.
+                </p>
 
             </div>
         </div>
