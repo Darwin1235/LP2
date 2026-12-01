@@ -1,4 +1,3 @@
-+
 <?php
 require_once __DIR__ . '/../config/Conexion.php';
 require_once __DIR__ . '/DetalleContrato.php';
@@ -26,9 +25,31 @@ class ContratoAlquiler
                                )
                         FROM detalle_contrato dc
                         INNER JOIN equipo e ON e.id_equipo = dc.id_equipo
-                        WHERE dc.id_contrato = ca.id_contrato) AS equipos
+                        WHERE dc.id_contrato = ca.id_contrato) AS equipos,
+                       COALESCE(atraso.dias_atraso, 0) AS dias_atraso,
+                       COALESCE(atraso.adicional_referencial, 0) AS adicional_referencial,
+                       COALESCE(atraso.equipos_pendientes, 0) AS equipos_pendientes
                 FROM contrato_alquiler ca
                 INNER JOIN cliente c ON c.id_cliente = ca.id_cliente
+                 LEFT JOIN (
+                     SELECT dc.id_contrato,
+                            MAX(GREATEST(DATEDIFF(
+                                COALESCE(d.fecha_devolucion, CURDATE()),
+                                ca2.fecha_fin_prevista
+                            ), 0)) AS dias_atraso,
+                            SUM(dc.precio_alquiler * GREATEST(DATEDIFF(
+                                COALESCE(d.fecha_devolucion, CURDATE()),
+                                ca2.fecha_fin_prevista
+                            ), 0)) AS adicional_referencial,
+                            SUM(CASE WHEN d.id_devolucion IS NULL
+                                THEN 1 ELSE 0 END) AS equipos_pendientes
+                     FROM detalle_contrato dc
+                     INNER JOIN contrato_alquiler ca2
+                         ON ca2.id_contrato = dc.id_contrato
+                     LEFT JOIN devolucion d
+                         ON d.id_detalle = dc.id_detalle
+                     GROUP BY dc.id_contrato
+                 ) atraso ON atraso.id_contrato = ca.id_contrato
                 ORDER BY ca.id_contrato DESC";
 
         return $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
