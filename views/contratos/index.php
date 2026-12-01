@@ -218,7 +218,7 @@ $esc = static function ($texto): string {
                             <th>Máquinas</th>
                             <th>Periodo</th>
                             <th>Total</th>
-                            <th>Estado</th><th>Retraso / adicional</th>
+                            <th>Estado</th><th>Retraso / adicional</th><th>Acciones</th>
                         </tr>
 
                     </thead>
@@ -228,7 +228,7 @@ $esc = static function ($texto): string {
                     <?php if (empty($contratos)): ?>
 
                         <tr>
-                            <td colspan="7"
+                            <td colspan="8"
                                 class="text-center text-muted">
                                 Sin contratos registrados
                             </td>
@@ -298,6 +298,12 @@ $esc = static function ($texto): string {
                                         <span class="text-muted">Sin retraso</span>
 
                                     <?php endif; ?>
+                                </td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm btn-imprimir-contrato">
+                                        Imprimir
+                                    </button>
                                 </td>
 
                             </tr>
@@ -432,6 +438,157 @@ $esc = static function ($texto): string {
 
     // Mostrar el resumen al cargar la pagina.
     actualizarResumen();
+
+})();
+</script>
+
+
+<!-- FORMATO INDIVIDUAL DE IMPRESION -->
+<style>
+    #impresion-contrato {
+        display: none;
+    }
+
+    @media print {
+        body.imprimiendo-contrato > :not(#impresion-contrato) {
+            display: none !important;
+        }
+
+        body.imprimiendo-contrato {
+            background: white !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body.imprimiendo-contrato #impresion-contrato {
+            display: block !important;
+            background: white;
+            color: black;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            font-size: 12pt;
+        }
+
+        #impresion-contrato h2,
+        #impresion-contrato h3 {
+            text-align: center;
+        }
+
+        #impresion-contrato table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        #impresion-contrato th,
+        #impresion-contrato td {
+            border: 1px solid #777;
+            padding: 12px;
+            text-align: left;
+        }
+
+        #impresion-contrato th {
+            width: 32%;
+        }
+    }
+</style>
+
+<section id="impresion-contrato">
+
+    <h2>EMPRESA M</h2>
+
+    <h3>CONTRATO DE ALQUILER DE MAQUINARIA</h3>
+
+    <p style="text-align:center">
+        Resumen del contrato registrado
+    </p>
+
+    <table>
+        <tbody id="datos-impresion"></tbody>
+    </table>
+
+    <p style="margin-top:25px;font-size:10pt">
+        El importe adicional por retraso es referencial
+        y no constituye una penalidad oficial.
+    </p>
+
+    <p style="text-align:center;margin-top:40px">
+        Sistema de Gestion de Alquiler de Maquinaria
+    </p>
+
+</section>
+
+<script>
+(function () {
+
+    const impresion = document.getElementById(
+        'impresion-contrato'
+    );
+
+    const datos = document.getElementById(
+        'datos-impresion'
+    );
+
+    // Ubicar la impresion fuera del contenido principal.
+    document.body.appendChild(impresion);
+
+    const campos = [
+        'Numero de contrato',
+        'Cliente',
+        'Maquinas alquiladas',
+        'Periodo de alquiler',
+        'Importe original',
+        'Estado',
+        'Retraso / adicional referencial'
+    ];
+
+    document.querySelectorAll(
+        '.btn-imprimir-contrato'
+    ).forEach(function (boton) {
+
+        boton.addEventListener('click', function () {
+
+            const fila = boton.closest('tr');
+
+            datos.replaceChildren();
+
+            // Obtener los datos del contrato seleccionado.
+            campos.forEach(function (campo, indice) {
+
+                const nuevaFila = document.createElement('tr');
+                const titulo = document.createElement('th');
+                const valor = document.createElement('td');
+
+                titulo.textContent = campo;
+
+                valor.textContent = fila.cells[indice]
+                    .textContent.replace(/\s+/g, ' ').trim();
+
+                nuevaFila.appendChild(titulo);
+                nuevaFila.appendChild(valor);
+
+                datos.appendChild(nuevaFila);
+
+            });
+
+            document.body.classList.add(
+                'imprimiendo-contrato'
+            );
+
+            window.print();
+
+        });
+
+    });
+
+    // Restaurar la pagina al cerrar la impresion.
+    window.addEventListener('afterprint', function () {
+
+        document.body.classList.remove(
+            'imprimiendo-contrato'
+        );
+
+    });
 
 })();
 </script>
