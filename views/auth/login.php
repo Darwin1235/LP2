@@ -364,7 +364,7 @@
                     <label class="form-label">Correo electrónico</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                        <input type="email" name="correo" class="form-control" required placeholder="admin@empresam.com" autofocus>
+                        <input type="email" name="correo" class="form-control" required placeholder="usuario@empresam.com" autofocus>
                     </div>
                 </div>
 
@@ -372,7 +372,7 @@
                     <label class="form-label">Contraseña</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                        <input type="password" name="contrasena" id="loginPassword" class="form-control" required placeholder="123456">
+                        <input type="password" name="contrasena" id="loginPassword" class="form-control" required placeholder="Password">
                         <button class="btn btn-toggle-pass" type="button" id="toggleLoginPass" title="Mostrar u ocultar contraseña">
                             <i class="bi bi-eye" id="toggleLoginIcon"></i>
                         </button>
